@@ -10,8 +10,8 @@ document.querySelector('#demo-form').addEventListener('submit', async (event) =>
 
   const label = button.textContent;
   button.disabled = true;
-  button.textContent = 'Solicitud en proceso';
-  result.textContent = 'Tu solicitud está en camino. Podés seguir recorriendo LeNexo mientras se confirma el envío.';
+  button.textContent = 'Enviando…';
+  result.textContent = '';
 
   try {
     const response = await fetch(form.action, {
@@ -24,7 +24,7 @@ document.querySelector('#demo-form').addEventListener('submit', async (event) =>
       throw new Error('FormSubmit no confirmó el envío');
     }
     form.reset();
-    result.textContent = '¡Solicitud recibida! Te vamos a contactar a la brevedad.';
+    result.textContent = 'Enviado. Te vamos a contactar a la brevedad.';
   } catch {
     result.textContent = 'No pudimos confirmar el envío. Tus datos siguen en el formulario.';
     const emailLink = document.createElement('a');
