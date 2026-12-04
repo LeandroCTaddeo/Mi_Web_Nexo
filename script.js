@@ -12,6 +12,11 @@ document.querySelector('#demo-form').addEventListener('submit', async (event) =>
   button.disabled = true;
   button.textContent = 'Enviando…';
   result.textContent = '';
+  const sentMessage = 'Enviado. Te vamos a contactar a la brevedad.';
+  const feedbackTimer = setTimeout(() => {
+    button.textContent = 'Enviado';
+    result.textContent = sentMessage;
+  }, 3000);
 
   try {
     const response = await fetch(form.action, {
@@ -24,7 +29,7 @@ document.querySelector('#demo-form').addEventListener('submit', async (event) =>
       throw new Error('FormSubmit no confirmó el envío');
     }
     form.reset();
-    result.textContent = 'Enviado. Te vamos a contactar a la brevedad.';
+    result.textContent = sentMessage;
   } catch {
     result.textContent = 'No pudimos confirmar el envío. Tus datos siguen en el formulario.';
     const emailLink = document.createElement('a');
@@ -33,6 +38,7 @@ document.querySelector('#demo-form').addEventListener('submit', async (event) =>
     emailLink.style.textDecoration = 'underline';
     result.append(emailLink);
   } finally {
+    clearTimeout(feedbackTimer);
     button.disabled = false;
     button.textContent = label;
   }
