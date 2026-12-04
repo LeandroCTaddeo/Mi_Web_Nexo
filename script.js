@@ -9,18 +9,15 @@ document.querySelector('#demo-form').addEventListener('submit', async (event) =>
   if (button.disabled || !form.reportValidity()) return;
 
   const label = button.textContent;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
   button.disabled = true;
-  button.textContent = 'Enviando…';
-  result.textContent = 'Estamos enviando tu solicitud.';
+  button.textContent = 'Solicitud en proceso';
+  result.textContent = 'Tu solicitud está en camino. Podés seguir recorriendo LeNexo mientras se confirma el envío.';
 
   try {
     const response = await fetch(form.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(Object.fromEntries(new FormData(form))),
-      signal: controller.signal,
     });
     const data = await response.json();
     if (!response.ok || (data.success !== true && data.success !== 'true')) {
@@ -29,16 +26,13 @@ document.querySelector('#demo-form').addEventListener('submit', async (event) =>
     form.reset();
     result.textContent = '¡Solicitud recibida! Te vamos a contactar a la brevedad.';
   } catch {
-    result.textContent = controller.signal.aborted
-      ? 'El servicio tardó demasiado y no pudimos confirmar el envío. Tus datos siguen en el formulario.'
-      : 'No pudimos confirmar el envío. Tus datos siguen en el formulario.';
+    result.textContent = 'No pudimos confirmar el envío. Tus datos siguen en el formulario.';
     const emailLink = document.createElement('a');
     emailLink.href = 'mailto:nexoGestionIncidentes@proton.me?subject=Solicitud%20de%20demo%20de%20Nexo';
     emailLink.textContent = ' Escribinos por correo.';
     emailLink.style.textDecoration = 'underline';
     result.append(emailLink);
   } finally {
-    clearTimeout(timeout);
     button.disabled = false;
     button.textContent = label;
   }
