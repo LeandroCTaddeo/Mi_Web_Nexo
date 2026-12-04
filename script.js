@@ -1,6 +1,7 @@
 const menu=document.querySelector('.menu'),sidebar=document.querySelector('#sidebar'),links=document.querySelectorAll('.sidebar nav a');function setMenu(open){sidebar.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.querySelector('em').textContent=open?'Cerrar':'Menú';document.body.classList.toggle('lock',open)}menu.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));links.forEach(a=>a.addEventListener('click',()=>setMenu(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 const reveals=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');reveals.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>reveals.observe(e));const sections=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===`#${e.target.id}`))}),{rootMargin:'-35% 0px -55%'});document.querySelectorAll('main section[id]').forEach(e=>sections.observe(e));
 const dialog=document.querySelector('#dialog'),image=document.querySelector('#dialog-image'),caption=document.querySelector('#dialog-caption');document.querySelectorAll('.open-shot').forEach(b=>b.addEventListener('click',()=>{image.src=b.dataset.image;image.alt=b.querySelector('img').alt;caption.textContent=b.dataset.caption;dialog.showModal()}));document.querySelector('.close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});document.querySelector('#year').textContent=new Date().getFullYear();
+let lastDemoSubmission;
 document.querySelector('#demo-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -12,20 +13,25 @@ document.querySelector('#demo-form').addEventListener('submit', async (event) =>
   button.disabled = true;
   button.textContent = 'Enviando…';
   result.textContent = '';
-  const sentMessage = 'Enviado. Te vamos a contactar a la brevedad.';
-
   try {
+    const payload = new URLSearchParams(new FormData(form));
+    const fingerprint = payload.toString();
+    if (lastDemoSubmission?.fingerprint !== fingerprint) {
+      lastDemoSubmission = { fingerprint, id: crypto.randomUUID() };
+    }
+    const requestId = lastDemoSubmission.id;
+    payload.set('requestId', requestId);
     const response = await fetch(form.action, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      body: payload,
     });
     const data = await response.json();
-    if (!response.ok || (data.success !== true && data.success !== 'true')) {
-      throw new Error('FormSubmit no confirmó el envío');
+    if (!response.ok || data.success !== true || data.requestId !== requestId) {
+      throw new Error('Apps Script no confirmó el guardado');
     }
     form.reset();
-    result.textContent = sentMessage;
+    lastDemoSubmission = undefined;
+    result.textContent = 'Solicitud recibida. Te vamos a contactar a la brevedad.';
   } catch {
     result.textContent = 'No pudimos confirmar el envío. Tus datos siguen en el formulario.';
     const emailLink = document.createElement('a');
