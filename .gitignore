@@ -1,0 +1,31 @@
+
+# Seguridad y datos de ejecución
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.jks
+*.pem
+*.key
+*.dump
+*.bak
+*.log
+*.tmp
+*.local.json
+*.local.json.*
+*.encrypted
+*.mv.db
+*.trace.db
+*.pdf
+*.zip
+SECURITY_REPORT.md
+SECURITY_CHECKLIST.md
+node_modules/
+dist/
+target/
+CONFIGURACION_EXTERNA.md
+Seguridad privada/
+
+*.sqlite
+*.sqlite-*
